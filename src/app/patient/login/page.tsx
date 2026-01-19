@@ -35,18 +35,34 @@ export default function PatientLoginPage() {
   const recaptchaContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!auth || !recaptchaContainerRef.current) return;
-    if (window.recaptchaVerifier) return;
+    // Wait for auth to be available
+    if (!auth) return;
 
-    const recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+    // The reCAPTCHA verifier needs a container element.
+    // This guard ensures we don't proceed until the ref is attached.
+    if (!recaptchaContainerRef.current) return;
+
+    // Create a new verifier instance and attach it to the window.
+    // This will be used to verify the user's request.
+    const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
       'size': 'invisible',
-      'callback': (response: any) => {
-        // reCAPTCHA solved, you can now trigger the phone number sign-in.
-      }
+      'callback': () => {
+        // This callback is for when the reCAPTCHA is solved.
+        // It's mostly for visible reCAPTCHA; with invisible, the
+        // `signInWithPhoneNumber` call triggers the challenge.
+      },
     });
-    window.recaptchaVerifier = recaptchaVerifier;
+    window.recaptchaVerifier = verifier;
 
-  }, [auth]);
+    // This cleanup function is critical.
+    // It runs when the component unmounts or when `auth` changes.
+    // It clears the reCAPTCHA widget to prevent memory leaks and errors
+    // on subsequent page loads.
+    return () => {
+      verifier.clear();
+      window.recaptchaVerifier = undefined;
+    };
+  }, [auth]); // Rerun the effect if the auth instance changes.
 
   const handleSendOtp = async () => {
     setPhoneError('');
@@ -120,6 +136,7 @@ export default function PatientLoginPage() {
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-secondary/50 p-4">
+      {/* This div is the container for the invisible reCAPTCHA widget. */}
       <div ref={recaptchaContainerRef}></div>
       <Button variant="ghost" className="absolute top-6 left-6" onClick={() => router.back()}>
         <ArrowLeft className="h-5 w-5 mr-2" />
