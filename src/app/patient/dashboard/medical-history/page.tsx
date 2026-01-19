@@ -1,16 +1,18 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { medicalHistory } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, Stethoscope, Hospital, Calendar } from 'lucide-react';
+import { Upload, Stethoscope, Hospital, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 
 export default function MedicalHistoryPage() {
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleUpload = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -35,8 +37,16 @@ export default function MedicalHistoryPage() {
   return (
     <div className="grid gap-8 lg:grid-cols-3">
       <div className="lg:col-span-2">
-        <h1 className="text-3xl font-headline font-bold mb-2">Medical History</h1>
-        <p className="text-muted-foreground font-body mb-8">A record of your past consultations and prescriptions.</p>
+        <div className="flex items-center gap-4 mb-8">
+            <Button variant="outline" size="icon" onClick={() => router.back()}>
+                <ArrowLeft className="h-4 w-4" />
+                <span className="sr-only">Back</span>
+            </Button>
+            <div>
+              <h1 className="text-3xl font-headline font-bold">Medical History</h1>
+              <p className="text-muted-foreground font-body">A record of your past consultations and prescriptions.</p>
+            </div>
+        </div>
         
         <div className="space-y-6">
           {medicalHistory.prescriptions.map((p) => (

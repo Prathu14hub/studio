@@ -1,15 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Siren, Loader2, Hospital } from 'lucide-react';
+import { Siren, Loader2, Hospital, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function EmergencyPage() {
   const [loading, setLoading] = useState(false);
   const [hospitals, setHospitals] = useState<string[]>([]);
   const { toast } = useToast();
+  const router = useRouter();
 
   const findHospitals = () => {
     setLoading(true);
@@ -51,9 +53,15 @@ export default function EmergencyPage() {
 
   return (
     <div>
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-headline font-bold">Emergency Center</h1>
-        <p className="text-muted-foreground font-body">In case of an emergency, find the nearest hospital quickly.</p>
+      <div className="relative flex items-center justify-center mb-8 text-center">
+        <Button variant="outline" size="icon" className="absolute left-0" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+        </Button>
+        <div className="flex-1">
+          <h1 className="text-3xl font-headline font-bold">Emergency Center</h1>
+          <p className="text-muted-foreground font-body">In case of an emergency, find the nearest hospital quickly.</p>
+        </div>
       </div>
 
       <Card className="max-w-2xl mx-auto">

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { MapPin, Hospital, GraduationCap, CheckCircle, XCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { MapPin, Hospital, GraduationCap, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -81,14 +82,21 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
 }
 
 export default function FindDoctorPage() {
+  const router = useRouter();
   const locations = [...new Set(doctors.map(d => d.location))];
   const specialties = [...new Set(doctors.map(d => d.specialty))];
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-headline font-bold">Find a Doctor</h1>
-        <p className="text-muted-foreground font-body">Filter by location and specialty to find the right doctor for you.</p>
+      <div className="flex items-center gap-4 mb-8">
+        <Button variant="outline" size="icon" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+        </Button>
+        <div>
+          <h1 className="text-3xl font-headline font-bold">Find a Doctor</h1>
+          <p className="text-muted-foreground font-body">Filter by location and specialty to find the right doctor for you.</p>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-4 mb-8 p-4 bg-card rounded-lg border">

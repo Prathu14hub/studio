@@ -1,13 +1,23 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
+import { ArrowLeft } from 'lucide-react';
 
 export default function PatientLoginPage() {
+  const router = useRouter();
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-secondary/50 p-4">
+    <div className="relative flex items-center justify-center min-h-screen bg-secondary/50 p-4">
+      <Button variant="ghost" className="absolute top-6 left-6" onClick={() => router.back()}>
+        <ArrowLeft className="h-5 w-5 mr-2" />
+        Back
+      </Button>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">

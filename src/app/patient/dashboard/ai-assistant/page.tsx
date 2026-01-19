@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, Loader2, Send, User } from 'lucide-react';
+import { Bot, Loader2, Send, User, ArrowLeft } from 'lucide-react';
 import { getAIResponse } from './actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
@@ -19,6 +20,7 @@ export default function AiAssistantPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,9 +49,15 @@ export default function AiAssistantPage() {
 
   return (
     <div className="h-full flex flex-col">
-       <div className="mb-8">
-        <h1 className="text-3xl font-headline font-bold">AI Health Assistant</h1>
-        <p className="text-muted-foreground font-body">Ask health-related questions. The AI will use your medical history for context.</p>
+       <div className="flex items-center gap-4 mb-8">
+        <Button variant="outline" size="icon" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+        </Button>
+        <div>
+          <h1 className="text-3xl font-headline font-bold">AI Health Assistant</h1>
+          <p className="text-muted-foreground font-body">Ask health-related questions. The AI will use your medical history for context.</p>
+        </div>
       </div>
 
       <Card className="flex-1 flex flex-col h-[calc(100vh-220px)]">
