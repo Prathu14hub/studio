@@ -67,10 +67,14 @@ export default function PatientLoginPage() {
       });
     } catch (error: any) {
       console.error("Error sending OTP:", error);
+      let description = 'Could not send OTP. Please check the phone number (including country code) or try again later.';
+      if (error.code === 'auth/billing-not-enabled') {
+        description = "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.";
+      }
       toast({
         variant: 'destructive',
         title: 'Error Sending OTP',
-        description: 'Could not send OTP. Please check the phone number (including country code) or try again later.',
+        description: description,
       });
       
       if (window.grecaptcha && window.recaptchaVerifier) {
