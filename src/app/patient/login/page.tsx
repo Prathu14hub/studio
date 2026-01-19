@@ -31,6 +31,7 @@ export default function PatientLoginPage() {
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
   const recaptchaContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function PatientLoginPage() {
   }, [auth]);
 
   const handleSendOtp = async () => {
+    setPhoneError('');
     if (!auth || !window.recaptchaVerifier || !phone.trim()) {
        toast({
         variant: 'destructive',
@@ -72,6 +74,7 @@ export default function PatientLoginPage() {
         description = "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.";
       } else if (error.code === 'auth/invalid-phone-number') {
         description = "The phone number is not valid. Please make sure to include the country code (e.g., +15551234567).";
+        setPhoneError(description);
       }
       toast({
         variant: 'destructive',
@@ -81,7 +84,9 @@ export default function PatientLoginPage() {
       
       if (window.grecaptcha && window.recaptchaVerifier) {
         window.recaptchaVerifier.render().then(widgetId => {
-          window.grecaptcha.reset(widgetId);
+          if (window.grecaptcha) {
+            window.grecaptcha.reset(widgetId);
+          }
         });
       }
     } finally {
@@ -141,9 +146,12 @@ export default function PatientLoginPage() {
                 id="phone" 
                 type="tel" 
                 placeholder="+15551234567" 
-                className="font-body" 
+                className={`font-body ${phoneError ? 'border-destructive' : ''}`}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (phoneError) setPhoneError('');
+                }}
                 disabled={otpSent || loading}
               />
               <Button 
@@ -155,7 +163,11 @@ export default function PatientLoginPage() {
                 {loading && !otpSent ? <Loader2 className="animate-spin" /> : 'Send OTP'}
               </Button>
             </div>
-             <p className="text-xs text-muted-foreground font-body">Enter number with country code (e.g., +15551234567).</p>
+             {phoneError ? (
+                <p className="text-xs text-destructive font-body">{phoneError}</p>
+             ) : (
+                <p className="text-xs text-muted-foreground font-body">Enter number with country code (e.g., +15551234567).</p>
+             )}
           </div>
           {otpSent && (
             <div className="space-y-2">
