@@ -1,3 +1,6 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Stethoscope, User } from 'lucide-react';
@@ -6,14 +9,36 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Logo from '@/components/logo';
 
 export default function Home() {
+  const [showAbout, setShowAbout] = useState(false);
+  const aboutSectionRef = useRef<HTMLDivElement>(null);
+
+  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (!showAbout) {
+      setShowAbout(true);
+    } else {
+      aboutSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    if (showAbout && aboutSectionRef.current) {
+      aboutSectionRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [showAbout]);
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <Logo />
         <nav>
-          <Link href="#about" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+          <a
+            href="#about"
+            onClick={handleAboutClick}
+            className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+          >
             About Us
-          </Link>
+          </a>
         </nav>
       </header>
       <main className="flex-grow">
@@ -47,18 +72,20 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="about" className="w-full py-12 md:py-24 lg:py-32 bg-background">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">About MediCheck</h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed font-body">
-                  MediCheck was founded with a simple mission: to make quality healthcare accessible and convenient for everyone. We believe that managing your health should be straightforward and stress-free. Our platform connects you with a network of trusted doctors, allows you to securely manage your medical history, and provides instant health assistance whenever you need it. We're a team of passionate developers, healthcare professionals, and patient advocates dedicated to simplifying your health journey.
-                </p>
+        {showAbout && (
+          <section ref={aboutSectionRef} id="about" className="w-full py-12 md:py-24 lg:py-32 bg-background">
+            <div className="container px-4 md:px-6">
+              <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                <div className="space-y-2">
+                  <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">About MediCheck</h2>
+                  <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed font-body">
+                    MediCheck was founded with a simple mission: to make quality healthcare accessible and convenient for everyone. We believe that managing your health should be straightforward and stress-free. Our platform connects you with a network of trusted doctors, allows you to securely manage your medical history, and provides instant health assistance whenever you need it. We're a team of passionate developers, healthcare professionals, and patient advocates dedicated to simplifying your health journey.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section id="login" className="w-full py-12 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6">
