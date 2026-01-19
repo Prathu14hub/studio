@@ -70,6 +70,8 @@ export default function PatientLoginPage() {
       let description = 'Could not send OTP. Please check the phone number (including country code) or try again later.';
       if (error.code === 'auth/billing-not-enabled') {
         description = "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.";
+      } else if (error.code === 'auth/invalid-phone-number') {
+        description = "The phone number is not valid. Please make sure to include the country code (e.g., +15551234567).";
       }
       toast({
         variant: 'destructive',
