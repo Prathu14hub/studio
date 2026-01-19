@@ -27,7 +27,7 @@ export default function PatientLoginPage() {
   const auth = useAuth();
   const { toast } = useToast();
 
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState('+91');
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
@@ -42,6 +42,22 @@ export default function PatientLoginPage() {
     // This guard ensures we don't proceed until the ref is attached.
     if (!recaptchaContainerRef.current) return;
 
+    // This cleanup function is critical.
+    // It runs when the component unmounts or when `auth` changes.
+    // It clears the reCAPTCHA widget to prevent memory leaks and errors
+    // on subsequent page loads.
+    const cleanup = () => {
+        if (window.recaptchaVerifier) {
+            window.recaptchaVerifier.clear();
+            window.recaptchaVerifier = undefined;
+        }
+        if(window.grecaptcha && recaptchaContainerRef.current) {
+            // This is a bit of a hack, but it's the most reliable way to
+            // ensure the reCAPTCHA badge is removed from the DOM.
+            recaptchaContainerRef.current.innerHTML = '';
+        }
+    }
+    
     // Create a new verifier instance and attach it to the window.
     // This will be used to verify the user's request.
     const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
@@ -54,14 +70,7 @@ export default function PatientLoginPage() {
     });
     window.recaptchaVerifier = verifier;
 
-    // This cleanup function is critical.
-    // It runs when the component unmounts or when `auth` changes.
-    // It clears the reCAPTCHA widget to prevent memory leaks and errors
-    // on subsequent page loads.
-    return () => {
-      verifier.clear();
-      window.recaptchaVerifier = undefined;
-    };
+    return cleanup;
   }, [auth]); // Rerun the effect if the auth instance changes.
 
   const handleSendOtp = async () => {
@@ -85,7 +94,7 @@ export default function PatientLoginPage() {
       // The invisible reCAPTCHA should reset automatically on most client-side errors.
 
       if (error.code === 'auth/invalid-phone-number') {
-        setPhoneError("Invalid format. Please include the country code (e.g., +15551234567).");
+        setPhoneError("Invalid format. Please include the country code (e.g., +919876543210).");
       } else if (error.code === 'auth/billing-not-enabled') {
         toast({
           variant: 'destructive',
@@ -157,7 +166,7 @@ export default function PatientLoginPage() {
               <Input 
                 id="phone" 
                 type="tel" 
-                placeholder="+15551234567" 
+                placeholder="+919876543210" 
                 className={`font-body ${phoneError ? 'border-destructive' : ''}`}
                 value={phone}
                 onChange={(e) => {
@@ -178,7 +187,7 @@ export default function PatientLoginPage() {
              {phoneError ? (
                 <p className="text-xs text-destructive font-body">{phoneError}</p>
              ) : (
-                <p className="text-xs text-muted-foreground font-body">Enter number with country code (e.g., +15551234567).</p>
+                <p className="text-xs text-muted-foreground font-body">Enter number with country code.</p>
              )}
           </div>
           {otpSent && (
