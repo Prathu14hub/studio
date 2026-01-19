@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "doc-1",
+      "description": "A friendly male doctor smiling.",
+      "imageUrl": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njg3Nzk1OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "doctor portrait"
+    },
+    {
+      "id": "doc-2",
+      "description": "A professional female doctor in a hospital setting.",
+      "imageUrl": "https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3b21hbiUyMGRvY3RvcnxlbnwwfHx8fDE3Njg4MTAzMzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman doctor"
+    },
+    {
+      "id": "doc-3",
+      "description": "An experienced doctor looking thoughtful.",
+      "imageUrl": "https://images.unsplash.com/photo-1758691462493-120a069304e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzZW5pb3IlMjBkb2N0b3J8ZW58MHx8fHwxNzY4Nzc5NTkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "senior doctor"
+    },
+    {
+      "id": "doc-4",
+      "description": "A young female doctor with a stethoscope.",
+      "imageUrl": "https://images.unsplash.com/photo-1527613426441-4da17471b66d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxudXJzZXxlbnwwfHx8fDE3Njg4MzE4ODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nurse"
+    },
+    {
+      "id": "prescription-1",
+      "description": "A sample medical prescription.",
+      "imageUrl": "https://images.unsplash.com/photo-1631980839333-62177bc2a294?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcmVzY3JpcHRpb24lMjBkb2N1bWVudHxlbnwwfHx8fDE3Njg3MzM4ODB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "prescription document"
+    }
+  ]
 }

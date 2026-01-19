@@ -1,3 +1,88 @@
+import Link from 'next/link';
+import { Stethoscope, User, HeartPulse } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Logo from '@/components/logo';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex flex-col min-h-screen">
+      <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <Logo />
+      </header>
+      <main className="flex-grow">
+        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-gradient-to-br from-background to-secondary">
+          <div className="container px-4 md:px-6">
+            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
+              <div className="flex flex-col justify-center space-y-4">
+                <div className="space-y-2">
+                  <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-primary-foreground">
+                    Your Health, Simplified.
+                  </h1>
+                  <p className="max-w-[600px] text-muted-foreground md:text-xl font-body">
+                    MediCheck connects you with trusted doctors, helps you manage your medical history, and provides instant health assistance. Never waste a trip to the hospital again.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-center">
+                 <HeartPulse className="w-48 h-48 text-primary animate-pulse" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="login" className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Get Started</h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed font-body">
+                  Whether you're a patient seeking care or a doctor providing it, we have a dedicated space for you.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-sm items-start gap-8 sm:max-w-4xl sm:grid-cols-2 md:gap-12 lg:max-w-5xl lg:grid-cols-2 mt-12">
+              <Card className="hover:shadow-xl transition-shadow duration-300">
+                <CardHeader className="flex flex-col items-center text-center">
+                  <div className="p-4 bg-accent/20 rounded-full mb-4">
+                    <User className="w-10 h-10 text-accent-foreground" />
+                  </div>
+                  <CardTitle className="font-headline text-2xl">For Patients</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center text-center space-y-4">
+                  <p className="text-muted-foreground font-body">
+                    Find available doctors, book tokens instantly, and manage your health records with ease.
+                  </p>
+                  <Button asChild className="w-full md:w-auto font-headline">
+                    <Link href="/patient/login">Patient Portal</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+              <Card className="hover:shadow-xl transition-shadow duration-300">
+                <CardHeader className="flex flex-col items-center text-center">
+                  <div className="p-4 bg-accent/20 rounded-full mb-4">
+                    <Stethoscope className="w-10 h-10 text-accent-foreground" />
+                  </div>
+                  <CardTitle className="font-headline text-2xl">For Doctors</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center text-center space-y-4">
+                  <p className="text-muted-foreground font-body">
+                    Verify your credentials, manage your schedule and appointments, and connect with your patients.
+                  </p>
+                  <Button asChild className="w-full md:w-auto font-headline">
+                    <Link href="/doctor/login">Doctor Portal</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="bg-secondary/50 p-6 md:py-12 w-full">
+         <div className="container mx-auto flex justify-center items-center">
+            <p className="text-sm text-muted-foreground font-body">&copy; 2024 MediCheck. All rights reserved.</p>
+         </div>
+      </footer>
+    </div>
+  );
 }
