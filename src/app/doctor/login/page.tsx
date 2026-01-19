@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -7,10 +8,48 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DoctorLoginPage() {
   const router = useRouter();
+  const auth = useAuth();
+  const { toast } = useToast();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!auth || !email || !password) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please enter both email and password.',
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: 'Login Successful',
+        description: 'Redirecting to your dashboard...',
+      });
+      router.push('/doctor/dashboard');
+    } catch (error: any) {
+      console.error("Login error:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: error.message || 'Invalid credentials. Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-secondary/50 p-4">
@@ -24,24 +63,37 @@ export default function DoctorLoginPage() {
             <Logo />
           </div>
           <CardTitle className="font-headline text-2xl">Doctor Login</CardTitle>
-          <CardDescription className="font-body">Enter your professional email to receive an OTP.</CardDescription>
+          <CardDescription className="font-body">Enter your email and password to log in.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email" className="font-headline">Email Address</Label>
-            <div className="flex gap-2">
-              <Input id="email" type="email" placeholder="doctor@hospital.com" className="font-body" />
-              <Button variant="outline" className="font-headline">Send OTP</Button>
-            </div>
+            <Input 
+              id="email" 
+              type="email" 
+              placeholder="doctor@hospital.com" 
+              className="font-body"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
+            />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="otp" className="font-headline">OTP</Label>
-            <Input id="otp" type="text" placeholder="Enter your 6-digit OTP" className="font-body" />
+            <Label htmlFor="password" className="font-headline">Password</Label>
+            <Input 
+              id="password" 
+              type="password" 
+              placeholder="Enter your password" 
+              className="font-body"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
+            />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full font-headline" asChild>
-            <Link href="/doctor/dashboard">Login</Link>
+          <Button className="w-full font-headline" onClick={handleLogin} disabled={loading}>
+            {loading ? <Loader2 className="animate-spin" /> : 'Login'}
           </Button>
           <p className="text-xs text-muted-foreground text-center font-body">
             Need to register?{' '}

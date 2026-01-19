@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -7,13 +8,113 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
+
+// To make RecaptchaVerifier work, we need to extend the window interface
+declare global {
+  interface Window {
+    recaptchaVerifier?: RecaptchaVerifier;
+    confirmationResult?: ConfirmationResult;
+    grecaptcha?: any;
+  }
+}
 
 export default function PatientLoginPage() {
   const router = useRouter();
+  const auth = useAuth();
+  const { toast } = useToast();
+
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const recaptchaContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!auth || !recaptchaContainerRef.current) return;
+    if (window.recaptchaVerifier) return;
+
+    const recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+      'size': 'invisible',
+      'callback': (response: any) => {
+        // reCAPTCHA solved, you can now trigger the phone number sign-in.
+      }
+    });
+    window.recaptchaVerifier = recaptchaVerifier;
+
+  }, [auth]);
+
+  const handleSendOtp = async () => {
+    if (!auth || !window.recaptchaVerifier || !phone.trim()) {
+       toast({
+        variant: 'destructive',
+        title: 'Invalid Phone Number',
+        description: 'Please enter a valid phone number including country code.',
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      const confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+      window.confirmationResult = confirmationResult;
+      setOtpSent(true);
+      toast({
+        title: 'OTP Sent',
+        description: 'An OTP has been sent to your phone number.',
+      });
+    } catch (error: any) {
+      console.error("Error sending OTP:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Error Sending OTP',
+        description: 'Could not send OTP. Please check the phone number (including country code) or try again later.',
+      });
+      
+      if (window.grecaptcha && window.recaptchaVerifier) {
+        window.recaptchaVerifier.render().then(widgetId => {
+          window.grecaptcha.reset(widgetId);
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogin = async () => {
+    if (!window.confirmationResult || !otp.trim()) {
+       toast({
+        variant: 'destructive',
+        title: 'Invalid OTP',
+        description: 'Please enter the OTP you received.',
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      await window.confirmationResult.confirm(otp);
+      toast({
+        title: 'Login Successful',
+        description: 'Redirecting to your dashboard...',
+      });
+      router.push('/patient/dashboard');
+    } catch (error: any) {
+      console.error("Error verifying OTP:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'The OTP is incorrect. Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-secondary/50 p-4">
+      <div ref={recaptchaContainerRef}></div>
       <Button variant="ghost" className="absolute top-6 left-6" onClick={() => router.back()}>
         <ArrowLeft className="h-5 w-5 mr-2" />
         Back
@@ -30,18 +131,48 @@ export default function PatientLoginPage() {
           <div className="space-y-2">
             <Label htmlFor="phone" className="font-headline">Phone Number</Label>
             <div className="flex gap-2">
-              <Input id="phone" type="tel" placeholder="+1 (555) 000-0000" className="font-body" />
-              <Button variant="outline" className="font-headline">Send OTP</Button>
+              <Input 
+                id="phone" 
+                type="tel" 
+                placeholder="+15551234567" 
+                className="font-body" 
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                disabled={otpSent || loading}
+              />
+              <Button 
+                variant="outline" 
+                className="font-headline" 
+                onClick={handleSendOtp} 
+                disabled={loading || otpSent || !phone.trim()}
+              >
+                {loading && !otpSent ? <Loader2 className="animate-spin" /> : 'Send OTP'}
+              </Button>
             </div>
+             <p className="text-xs text-muted-foreground font-body">Enter number with country code (e.g., +15551234567).</p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="otp" className="font-headline">OTP</Label>
-            <Input id="otp" type="text" placeholder="Enter your 6-digit OTP" className="font-body" />
-          </div>
+          {otpSent && (
+            <div className="space-y-2">
+              <Label htmlFor="otp" className="font-headline">OTP</Label>
+              <Input 
+                id="otp" 
+                type="text" 
+                placeholder="Enter your 6-digit OTP" 
+                className="font-body" 
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+          )}
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full font-headline" asChild>
-            <Link href="/patient/dashboard">Login</Link>
+          <Button 
+            className="w-full font-headline" 
+            onClick={handleLogin} 
+            disabled={!otpSent || loading || !otp.trim()}
+          >
+            {loading && otpSent ? <Loader2 className="animate-spin" /> : 'Login'}
           </Button>
           <p className="text-xs text-muted-foreground text-center font-body">
             Don't have an account?{' '}
