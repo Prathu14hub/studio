@@ -1,0 +1,191 @@
+/**
+ * This ruleset enforces a security model primarily based on user ownership, with specific
+ * provisions for collaborative data and public reference information. The core philosophy is to
+ * ensure that sensitive user data is strictly segregated and only accessible by the data owner,
+ * while allowing for secure interactions between different user types (e.g., Patients and Doctors).
+ *
+ * Data Structure:
+ * - /patients/{patientId}: Stores private patient data. The patient's UID is the document key.
+ * - /patients/{patientId}/medicalHistories/{historyId}: Sensitive medical records are nested under
+ *   the patient, ensuring access is inherited from the parent path.
+ * - /doctors/{doctorId}: Stores private doctor profile data. The doctor's UID is the document key.
+ * - /appointmentTokens/{tokenId}: A top-level collection for appointments. Each token document
+ *   denormalizes the patientId and doctorId to allow for shared access by either participant.
+ * - /hospitals/{hospitalId}: Publicly readable reference data for hospitals.
+ * - /doctor_licenses/{doctorId}: Publicly readable data to verify doctor credentials.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All paths are closed by default. Access must be explicitly granted.
+ * - Strict Ownership: Users (Patients, Doctors) can only read or write their own profile documents
+ *   and nested subcollections. Listing of top-level user collections like /patients or /doctors
+ *   is disallowed to protect user privacy.
+ * - Denormalization for Authorization: The `appointmentTokens` collection is a key example. By
+ *   storing both `patientId` and `doctorId` on the token document, we can write a simple,
+ *   performant rule that grants access to either participant without needing costly `get()` calls
+ *   to other collections.
+ * - Structural Segregation: Sensitive medical data (`medicalHistories`) is physically nested within
+ *   a patient's document tree, making it impossible to query for or access it without first having
+ *   access to the parent patient document. This is more secure than a top-level collection with
+ *   user ID fields.
+ * - Prototyping Flexibility: These rules strictly enforce *who* can access data but do not enforce
+ *   the specific *shape* of that data (e.g., field types, optional vs. required). This allows for
+ *   rapid application development while maintaining strong authorization security.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusable logic
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Checks for ownership on an existing document. Used for update/delete.
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+    
+    // Checks if the user is a participant (patient or doctor) of an appointment.
+    function isAppointmentParticipant() {
+      return isSignedIn() && (request.auth.uid == resource.data.patientId || request.auth.uid == resource.data.doctorId);
+    }
+
+    // Validates that the user can only create an appointment for themselves.
+    function isCreatingOwnAppointment() {
+      return request.resource.data.patientId == request.auth.uid;
+    }
+    
+    // Ensures that the core participants of an appointment cannot be changed after creation.
+    function appointmentParticipantsAreImmutable() {
+      return request.resource.data.patientId == resource.data.patientId &&
+             request.resource.data.doctorId == resource.data.doctorId;
+    }
+    
+    // Ensures the internal patientId field matches the document path.
+    function medicalHistoryIntegrityOnCreate(patientId) {
+      return request.resource.data.patientId == patientId;
+    }
+
+    // Ensures the internal patientId field is immutable on update.
+    function medicalHistoryIntegrityOnUpdate() {
+      return request.resource.data.patientId == resource.data.patientId;
+    }
+    
+    // Ensures the internal ID field matches the document path on create.
+    function documentIdMatchesPath(userId) {
+      return request.resource.data.id == userId;
+    }
+    
+    // Ensures the internal ID field is immutable on update.
+    function documentIdIsImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+
+    /**
+     * @description Controls access to patient profiles. Only the authenticated patient can
+     *              read or write their own document.
+     * @path /patients/{patientId}
+     * @allow (get) An authenticated patient requests their own profile: `auth.uid == patientId`.
+     * @deny (get) A user tries to read another patient's profile: `auth.uid != patientId`.
+     * @deny (list) No user can list all patients in the database.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /patients/{patientId} {
+      allow get: if isOwner(patientId);
+      allow list: if false; // Disallow listing all patients for privacy.
+      allow create: if isOwner(patientId) && documentIdMatchesPath(patientId);
+      allow update: if isExistingOwner(patientId) && documentIdIsImmutable();
+      allow delete: if isExistingOwner(patientId);
+
+      /**
+       * @description Controls access to a patient's medical history. Access is inherited
+       *              from the parent patient document, ensuring only the patient can manage
+       *              their own records.
+       * @path /patients/{patientId}/medicalHistories/{medicalHistoryId}
+       * @allow (get) The patient reads one of their own medical records: `auth.uid == patientId`.
+       * @deny (get) Another user tries to read a patient's record: `auth.uid != patientId`.
+       * @principle Enforces document ownership via path hierarchy.
+       */
+      match /medicalHistories/{medicalHistoryId} {
+        allow get, list: if isOwner(patientId);
+        // NOTE: In a real app, a doctor might create this record. This would require
+        // more complex rules, possibly involving a separate "permissions" collection.
+        // For prototyping, we strictly enforce patient-only writes.
+        allow create: if isOwner(patientId) && medicalHistoryIntegrityOnCreate(patientId);
+        allow update: if isExistingOwner(patientId) && medicalHistoryIntegrityOnUpdate();
+        allow delete: if isExistingOwner(patientId);
+      }
+    }
+
+    /**
+     * @description Controls access to doctor profiles. Only the authenticated doctor can
+     *              read or write their own document.
+     * @path /doctors/{doctorId}
+     * @allow (get) An authenticated doctor requests their own profile: `auth.uid == doctorId`.
+     * @deny (get) A user tries to read another doctor's profile: `auth.uid != doctorId`.
+     * @deny (list) No user can list all doctors in the database.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /doctors/{doctorId} {
+      allow get: if isOwner(doctorId);
+      allow list: if false; // Disallow listing all doctors for privacy.
+      allow create: if isOwner(doctorId) && documentIdMatchesPath(doctorId);
+      allow update: if isExistingOwner(doctorId) && documentIdIsImmutable();
+      allow delete: if isExistingOwner(doctorId);
+    }
+
+    /**
+     * @description Controls access to hospital information. This is considered public
+     *              reference data, so it is readable by anyone. Writes are disabled
+     *              as this data is likely managed by an admin.
+     * @path /hospitals/{hospitalId}
+     * @allow (get, list) Any user (signed in or not) can read hospital data.
+     * @deny (create, update, delete) No client-side modifications are allowed.
+     * @principle Secures public read-only data.
+     */
+    match /hospitals/{hospitalId} {
+      allow get, list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Controls access to appointment tokens. Access is shared between the
+     *              patient and the doctor associated with the token.
+     * @path /appointmentTokens/{appointmentTokenId}
+     * @allow (get) The patient or doctor on the token reads it: `auth.uid == resource.data.patientId` or `auth.uid == resource.data.doctorId`.
+     * @allow (create) A patient creates a token for themselves: `auth.uid == request.resource.data.patientId`.
+     * @deny (get) A user not involved in the appointment tries to read it.
+     * @deny (list) Listing all tokens is forbidden to prevent data leakage. Use specific queries instead.
+     * @principle Implements shared access using denormalized authorization fields.
+     */
+    match /appointmentTokens/{appointmentTokenId} {
+      allow get: if resource != null && isAppointmentParticipant();
+      allow list: if false; // Prevent listing all appointments. Use queries instead.
+      allow create: if isSignedIn() && isCreatingOwnAppointment();
+      allow update: if resource != null && isAppointmentParticipant() && appointmentParticipantsAreImmutable();
+      allow delete: if resource != null && isAppointmentParticipant();
+    }
+    
+    /**
+     * @description Stores doctor license information for verification. This data is
+     *              publicly readable but not client-writable.
+     * @path /doctor_licenses/{doctorId}
+     * @allow (get, list) Any user can read this data to verify a doctor's license.
+     * @deny (create, update, delete) No client can write to this collection.
+     * @principle Secures public read-only data.
+     */
+    match /doctor_licenses/{doctorId} {
+      allow get, list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
