@@ -64,35 +64,24 @@ export default function PatientLoginPage() {
         description: 'An OTP has been sent to your phone number.',
       });
     } catch (error: any) {
-      console.error("Error sending OTP:", error);
-      
-      // Reset reCAPTCHA on any error to allow retries
-      if (window.grecaptcha && window.recaptchaVerifier) {
-        window.recaptchaVerifier.render().then(widgetId => {
-          if (window.grecaptcha) {
-            window.grecaptcha.reset(widgetId);
-          }
-        }).catch(resetError => {
-            console.error("Failed to reset reCAPTCHA:", resetError);
-            toast({
-              variant: 'destructive',
-              title: 'A temporary error occurred',
-              description: 'Please refresh the page and try again.',
-            });
-        });
-      }
+      // The console.error was likely triggering the Next.js error overlay.
+      // The error is handled, so we rely on UI feedback instead.
+      // The invisible reCAPTCHA should reset automatically on most client-side errors.
 
       if (error.code === 'auth/invalid-phone-number') {
         setPhoneError("Invalid format. Please include the country code (e.g., +15551234567).");
-      } else {
-        let description = 'Could not send OTP. Please check the number or try again later.';
-        if (error.code === 'auth/billing-not-enabled') {
-          description = "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.";
-        }
+      } else if (error.code === 'auth/billing-not-enabled') {
+        toast({
+          variant: 'destructive',
+          title: 'Service Unavailable',
+          description: "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.",
+        });
+      }
+       else {
         toast({
           variant: 'destructive',
           title: 'Error Sending OTP',
-          description: description,
+          description: 'Could not send OTP. Please check the number or try again later.',
         });
       }
     } finally {
@@ -118,7 +107,7 @@ export default function PatientLoginPage() {
       });
       router.push('/patient/dashboard');
     } catch (error: any) {
-      console.error("Error verifying OTP:", error);
+      // Avoid console.error for handled errors to prevent Next.js overlay
       toast({
         variant: 'destructive',
         title: 'Login Failed',
