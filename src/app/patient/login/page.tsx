@@ -51,11 +51,7 @@ export default function PatientLoginPage() {
   const handleSendOtp = async () => {
     setPhoneError('');
     if (!auth || !window.recaptchaVerifier || !phone.trim()) {
-       toast({
-        variant: 'destructive',
-        title: 'Invalid Phone Number',
-        description: 'Please enter a valid phone number including country code.',
-      });
+       setPhoneError('Please enter a phone number.');
       return;
     }
     setLoading(true);
@@ -69,24 +65,34 @@ export default function PatientLoginPage() {
       });
     } catch (error: any) {
       console.error("Error sending OTP:", error);
-      let description = 'Could not send OTP. Please check the phone number (including country code) or try again later.';
-      if (error.code === 'auth/billing-not-enabled') {
-        description = "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.";
-      } else if (error.code === 'auth/invalid-phone-number') {
-        description = "The phone number is not valid. Please make sure to include the country code (e.g., +15551234567).";
-        setPhoneError(description);
-      }
-      toast({
-        variant: 'destructive',
-        title: 'Error Sending OTP',
-        description: description,
-      });
       
+      // Reset reCAPTCHA on any error to allow retries
       if (window.grecaptcha && window.recaptchaVerifier) {
         window.recaptchaVerifier.render().then(widgetId => {
           if (window.grecaptcha) {
             window.grecaptcha.reset(widgetId);
           }
+        }).catch(resetError => {
+            console.error("Failed to reset reCAPTCHA:", resetError);
+            toast({
+              variant: 'destructive',
+              title: 'A temporary error occurred',
+              description: 'Please refresh the page and try again.',
+            });
+        });
+      }
+
+      if (error.code === 'auth/invalid-phone-number') {
+        setPhoneError("Invalid format. Please include the country code (e.g., +15551234567).");
+      } else {
+        let description = 'Could not send OTP. Please check the number or try again later.';
+        if (error.code === 'auth/billing-not-enabled') {
+          description = "Phone number sign-in is a premium feature. To use it, please enable billing on your Firebase project in the Firebase console.";
+        }
+        toast({
+          variant: 'destructive',
+          title: 'Error Sending OTP',
+          description: description,
         });
       }
     } finally {
