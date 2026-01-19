@@ -70,12 +70,12 @@ export default function Home() {
                 </div>
               </div>
               <Image
-                alt="Hero image of medical professionals"
+                alt="A doctor consulting with a patient"
                 className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center sm:w-full"
                 height="450"
-                src="https://picsum.photos/seed/med-team/800/450"
+                src="https://picsum.photos/seed/doc-patient/800/450"
                 width="800"
-                data-ai-hint="medical professional team"
+                data-ai-hint="doctor patient"
               />
             </div>
           </div>
