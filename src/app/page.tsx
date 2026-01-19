@@ -12,8 +12,7 @@ export default function Home() {
   const [showAbout, setShowAbout] = useState(false);
   const aboutSectionRef = useRef<HTMLDivElement>(null);
 
-  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
+  const handleAboutClick = () => {
     if (!showAbout) {
       setShowAbout(true);
     } else {
@@ -32,13 +31,13 @@ export default function Home() {
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <Logo />
         <nav>
-          <a
-            href="#about"
+          <Button
+            variant="link"
             onClick={handleAboutClick}
-            className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
           >
             About Us
-          </a>
+          </Button>
         </nav>
       </header>
       <main className="flex-grow">
@@ -123,7 +122,7 @@ export default function Home() {
                 </CardHeader>
                 <CardContent className="flex flex-col items-center text-center space-y-4">
                   <p className="text-muted-foreground font-body">
-                    Verify your credentials, manage your schedule and appointments, and connect with your patients.
+                    Manage your schedule and appointments, and connect with your patients.
                   </p>
                   <Button asChild className="w-full md:w-auto font-headline">
                     <Link href="/doctor/login">Doctor Portal</Link>
