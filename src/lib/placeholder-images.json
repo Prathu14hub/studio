@@ -1,6 +1,12 @@
 {
   "placeholderImages": [
     {
+      "id": "hero-image",
+      "description": "A doctor shows a patient something on a tablet computer.",
+      "imageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80",
+      "imageHint": "doctor patient"
+    },
+    {
       "id": "doc-1",
       "description": "A friendly male doctor smiling.",
       "imageUrl": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njg3Nzk1OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",

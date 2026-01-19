@@ -16,8 +16,11 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
+  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
@@ -70,12 +73,12 @@ export default function Home() {
                 </div>
               </div>
               <Image
-                alt="A doctor consulting with a patient"
+                alt={heroImage?.description ?? "A doctor shows a patient something on a tablet computer."}
                 className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center sm:w-full"
                 height="450"
-                src="https://picsum.photos/seed/doc-patient/800/450"
+                src={heroImage?.imageUrl ?? "https://picsum.photos/seed/hero-image/800/450"}
                 width="800"
-                data-ai-hint="doctor patient"
+                data-ai-hint={heroImage?.imageHint ?? "doctor patient"}
               />
             </div>
           </div>
