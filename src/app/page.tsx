@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Stethoscope, User, HeartPulse } from 'lucide-react';
+import Image from 'next/image';
+import { Stethoscope, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Logo from '@/components/logo';
@@ -11,22 +12,32 @@ export default function Home() {
         <Logo />
       </header>
       <main className="flex-grow">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-gradient-to-br from-background to-secondary">
+        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-gradient-to-br from-background to-secondary/60">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:gap-24">
               <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-primary-foreground">
+                <div className="space-y-4">
+                  <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none text-foreground">
                     Your Health, Simplified.
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl font-body">
                     MediCheck connects you with trusted doctors, helps you manage your medical history, and provides instant health assistance. Never waste a trip to the hospital again.
                   </p>
+                   <div className="flex flex-col gap-2 min-[400px]:flex-row">
+                        <Button size="lg" className="font-headline" asChild>
+                           <Link href="#login">Get Started</Link>
+                        </Button>
+                    </div>
                 </div>
               </div>
-              <div className="flex items-center justify-center">
-                 <HeartPulse className="w-48 h-48 text-primary animate-pulse" />
-              </div>
+              <Image
+                alt="Hero image of medical professionals"
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center sm:w-full"
+                height="450"
+                src="https://picsum.photos/seed/med-team/800/450"
+                width="800"
+                data-ai-hint="medical professional team"
+              />
             </div>
           </div>
         </section>
@@ -44,8 +55,8 @@ export default function Home() {
             <div className="mx-auto grid max-w-sm items-start gap-8 sm:max-w-4xl sm:grid-cols-2 md:gap-12 lg:max-w-5xl lg:grid-cols-2 mt-12">
               <Card className="hover:shadow-xl transition-shadow duration-300">
                 <CardHeader className="flex flex-col items-center text-center">
-                  <div className="p-4 bg-accent/20 rounded-full mb-4">
-                    <User className="w-10 h-10 text-accent-foreground" />
+                  <div className="p-4 bg-primary/10 rounded-full mb-4">
+                    <User className="w-10 h-10 text-primary" />
                   </div>
                   <CardTitle className="font-headline text-2xl">For Patients</CardTitle>
                 </CardHeader>
@@ -60,8 +71,8 @@ export default function Home() {
               </Card>
               <Card className="hover:shadow-xl transition-shadow duration-300">
                 <CardHeader className="flex flex-col items-center text-center">
-                  <div className="p-4 bg-accent/20 rounded-full mb-4">
-                    <Stethoscope className="w-10 h-10 text-accent-foreground" />
+                  <div className="p-4 bg-primary/10 rounded-full mb-4">
+                    <Stethoscope className="w-10 h-10 text-primary" />
                   </div>
                   <CardTitle className="font-headline text-2xl">For Doctors</CardTitle>
                 </CardHeader>
@@ -78,7 +89,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="bg-secondary/50 p-6 md:py-12 w-full">
+      <footer className="bg-muted/50 p-6 md:py-12 w-full">
          <div className="container mx-auto flex justify-center items-center">
             <p className="text-sm text-muted-foreground font-body">&copy; 2024 MediCheck. All rights reserved.</p>
          </div>
