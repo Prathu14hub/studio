@@ -16,7 +16,7 @@ export default function PatientDashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="bg-gradient-to-br from-primary/10 to-card">
+        <Card className="bg-gradient-to-br from-primary/10 to-card transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
           <CardHeader>
             <CardTitle className="font-headline flex items-center gap-2">
               <Stethoscope className="h-6 w-6 text-primary" />
@@ -38,7 +38,7 @@ export default function PatientDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
           <CardHeader>
             <CardTitle className="font-headline flex items-center gap-2">
               <BotMessageSquare className="h-6 w-6 text-primary" />
@@ -60,7 +60,7 @@ export default function PatientDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
           <CardHeader>
             <CardTitle className="font-headline">Your Next Appointment</CardTitle>
             <CardDescription className="font-body">You have no upcoming appointments.</CardDescription>

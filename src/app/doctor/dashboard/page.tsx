@@ -16,7 +16,7 @@ export default function DoctorDashboardPage() {
         <p className="text-muted-foreground font-body mb-8">Manage your patient appointments for today.</p>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-            <Card>
+            <Card className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                 <CardHeader>
                     <CardTitle className="font-headline">Current Patient</CardTitle>
                     <CardDescription className="font-body">Token #1 - Alice Johnson</CardDescription>
@@ -27,7 +27,7 @@ export default function DoctorDashboardPage() {
                     </Button>
                 </CardContent>
             </Card>
-            <Card>
+            <Card className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                 <CardHeader>
                     <CardTitle className="font-headline">Next Patient</CardTitle>
                     <CardDescription className="font-body">Token #2 - Bob Williams</CardDescription>
@@ -38,7 +38,7 @@ export default function DoctorDashboardPage() {
                     </Button>
                 </CardContent>
             </Card>
-             <Card>
+             <Card className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                 <CardHeader>
                     <CardTitle className="font-headline">Tokens Booked</CardTitle>
                 </CardHeader>
@@ -48,7 +48,7 @@ export default function DoctorDashboardPage() {
             </Card>
         </div>
         
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <CardHeader>
                 <CardTitle className="font-headline">Today's Appointments</CardTitle>
             </CardHeader>

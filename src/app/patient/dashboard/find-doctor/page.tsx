@@ -26,7 +26,7 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
   };
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
       <CardHeader className="flex flex-row items-start gap-4">
         <Image
           src={doctor.avatarUrl}

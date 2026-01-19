@@ -53,7 +53,7 @@ export default function Home() {
               </div>
             </div>
             <div className="mx-auto grid max-w-sm items-start gap-8 sm:max-w-4xl sm:grid-cols-2 md:gap-12 lg:max-w-5xl lg:grid-cols-2 mt-12">
-              <Card className="hover:shadow-xl transition-shadow duration-300">
+              <Card className="transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
                 <CardHeader className="flex flex-col items-center text-center">
                   <div className="p-4 bg-primary/10 rounded-full mb-4">
                     <User className="w-10 h-10 text-primary" />
@@ -69,7 +69,7 @@ export default function Home() {
                   </Button>
                 </CardContent>
               </Card>
-              <Card className="hover:shadow-xl transition-shadow duration-300">
+              <Card className="transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
                 <CardHeader className="flex flex-col items-center text-center">
                   <div className="p-4 bg-primary/10 rounded-full mb-4">
                     <Stethoscope className="w-10 h-10 text-primary" />
